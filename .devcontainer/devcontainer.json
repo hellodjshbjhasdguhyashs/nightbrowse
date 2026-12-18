@@ -1,0 +1,13 @@
+{
+  "name": "NightBrowse Node.js 22",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "NightBrowse",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "npm install && npx playwright install --with-deps chromium"
+}

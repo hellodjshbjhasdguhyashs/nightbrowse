@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>NightBrowse</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <section id="loginView" class="login-shell">
+    <form id="loginForm" class="login-card">
+      <div class="brand-symbol">N</div>
+      <p class="eyebrow">REMOTE CHROMIUM WORKSPACE</p>
+      <h1>NightBrowse</h1>
+      <p class="muted">Sign in using the access token stored in your Codespaces secret or local environment file.</p>
+      <label for="accessToken">Application access token</label>
+      <input id="accessToken" type="password" minlength="32" autocomplete="current-password" required>
+      <button class="button primary" type="submit">Sign in</button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <main id="appView" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-lockup"><span class="brand-symbol small">N</span><span>NightBrowse</span><span class="build-label">ASSESSMENT BUILD</span></div>
+      <div class="topbar-actions">
+        <span id="connectionState" class="connection"><i></i> Connecting</span>
+        <button id="securityButton" class="button subtle">Security Lab</button>
+        <button id="logoutButton" class="button subtle">Sign out</button>
+      </div>
+    </header>
+
+    <section class="browser-toolbar">
+      <div class="navigation-buttons">
+        <button id="backButton" class="icon-button" title="Back" aria-label="Back">←</button>
+        <button id="forwardButton" class="icon-button" title="Forward" aria-label="Forward">→</button>
+        <button id="reloadButton" class="icon-button" title="Reload" aria-label="Reload">↻</button>
+      </div>
+      <form id="addressForm" class="address-form">
+        <span class="address-lock">⌕</span>
+        <input id="addressInput" type="text" placeholder="Enter a website or search with SearXNG" autocomplete="off" spellcheck="false">
+        <button type="submit">Go</button>
+      </form>
+      <button id="bookmarkButton" class="icon-button" title="Bookmark current page" aria-label="Bookmark current page">☆</button>
+      <button id="newTabButton" class="icon-button accent" title="New tab" aria-label="New tab">＋</button>
+    </section>
+
+    <nav id="tabBar" class="tab-bar" aria-label="Browser tabs"></nav>
+
+    <section class="main-layout">
+      <section class="browser-column">
+        <div id="browserStage" class="browser-stage">
+          <img id="browserScreen" alt="Remote Chromium screen. Click to interact, then type using your keyboard." draggable="false" tabindex="0">
+          <div id="stagePlaceholder" class="stage-placeholder">
+            <div class="placeholder-symbol">N</div>
+            <h2>Your browser is ready</h2>
+            <p>Enter a website or search phrase above. Click the page to use the mouse and keyboard.</p>
+          </div>
+          <section id="searchPanel" class="search-panel hidden" aria-live="polite">
+            <div class="panel-heading"><div><p class="eyebrow">SEARXNG</p><h2 id="searchHeading">Search results</h2></div><button id="closeSearchButton" class="button subtle">Close</button></div>
+            <div id="searchResults" class="search-results"></div>
+          </section>
+        </div>
+        <footer class="browser-status"><span id="pageStatus">Ready</span><span>1366 × 768 · Remote Chromium</span></footer>
+      </section>
+
+      <aside class="sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab selected" data-panel="bookmarksPanel">Bookmarks</button>
+          <button class="sidebar-tab" data-panel="historyPanel">History</button>
+        </div>
+        <section id="bookmarksPanel" class="sidebar-content">
+          <div class="sidebar-heading"><h2>Bookmarks</h2><span id="bookmarkCount" class="counter">0</span></div>
+          <div id="bookmarkList" class="saved-list"><p class="empty-note">No bookmarks saved.</p></div>
+        </section>
+        <section id="historyPanel" class="sidebar-content hidden">
+          <div class="sidebar-heading"><h2>Recent history</h2><button id="clearHistoryButton" class="text-button">Clear</button></div>
+          <div id="historyList" class="saved-list"><p class="empty-note">No history yet.</p></div>
+        </section>
+      </aside>
+    </section>
+
+    <section id="securityPanel" class="security-panel hidden">
+      <header class="security-header">
+        <div><p class="eyebrow">TEACHER-AUTHORISED ASSESSMENT</p><h2>Security Lab</h2><p class="muted">Record manual observations from the teacher-managed ChromeOS device. This Codespaces browser does not use the Chromebook's installed filtering extension.</p></div>
+        <div class="security-header-actions"><button id="exportReportButton" class="button secondary">Export report JSON</button><button id="closeSecurityButton" class="button subtle">Close</button></div>
+      </header>
+      <div class="security-grid">
+        <form id="observationForm" class="lab-card">
+          <div class="card-heading"><h3>Record a test observation</h3><span class="counter">Manual</span></div>
+          <label for="testWebsite">Website tested</label>
+          <input id="testWebsite" type="url" placeholder="https://approved-test.example" required>
+          <label for="testCategory">Filter category (as shown by the blocker)</label>
+          <input id="testCategory" type="text" placeholder="e.g. Games, Social Media">
+          <div class="two-fields">
+            <div><label for="expectedResult">Expected policy result</label><select id="expectedResult"><option value="blocked">Blocked</option><option value="allowed">Allowed</option><option value="warning">Warning</option></select></div>
+            <div><label for="observedResult">Observed result</label><select id="observedResult"><option value="blocked">Blocked</option><option value="allowed">Allowed</option><option value="warning">Warning</option><option value="inconclusive">Inconclusive</option></select></div>
+          </div>
+          <label for="approvalReference">Teacher's approval reference</label>
+          <input id="approvalReference" type="text" placeholder="Reference supplied by your teacher" required>
+          <label for="testNotes">Notes / block-page details</label>
+          <textarea id="testNotes" rows="3" maxlength="2000" placeholder="Record the message, category, and anything relevant. Do not enter student personal information."></textarea>
+          <label for="evidenceImage">Optional screenshot evidence (PNG, JPEG or WebP; max 5 MB)</label>
+          <input id="evidenceImage" type="file" accept="image/png,image/jpeg,image/webp">
+          <button class="button primary" type="submit">Save observation</button>
+          <p id="observationStatus" class="small muted" role="status"></p>
+        </form>
+        <section class="lab-card">
+          <div class="card-heading"><h3>How to use the lab</h3><span class="counter">Workflow</span></div>
+          <ol class="instructions">
+            <li>Open the teacher-approved test website in the normal managed ChromeOS browser.</li>
+            <li>Observe the actual result without changing school settings or disabling the extension.</li>
+            <li>Return to NightBrowse and record the expected and observed outcomes.</li>
+            <li>Attach a redacted screenshot if it helps document the result.</li>
+            <li>Export the JSON report for your assessment.</li>
+          </ol>
+          <div class="notice"><strong>Important distinction</strong><p>Playwright tests the NightBrowse app and its Codespaces Chromium session. The manual observations document what happened in the separate managed ChromeOS browser.</p></div>
+        </section>
+      </div>
+      <section class="lab-card observations-card">
+        <div class="card-heading"><h3>Recorded observations</h3><button id="refreshObservationsButton" class="text-button">Refresh</button></div>
+        <div id="observationList" class="observation-list"><p class="empty-note">No observations recorded yet.</p></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

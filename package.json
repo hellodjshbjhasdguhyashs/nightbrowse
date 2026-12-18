@@ -1,0 +1,21 @@
+{
+  "name": "nightbrowse-starter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NightBrowse remote Chromium browser and manual, authorised blocker assessment log",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check lib/store.js && node --check lib/url-policy.js && node --check lib/security-lab.js && node --check public/app.js",
+    "test": "node --test tests/*.test.js",
+    "test:ui": "node tests/ui-smoke.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "playwright": "1.66.0",
+    "ws": "^8.18.3"
+  }
+}
