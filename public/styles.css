@@ -46,6 +46,7 @@ textarea { resize: vertical; }
 .build-label { padding: 4px 7px; border: 1px solid #3a4862; border-radius: 6px; color: var(--muted); font-size: .59rem; letter-spacing: .1em; }
 .connection { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .76rem; }
 .connection i { width: 7px; height: 7px; border-radius: 50%; background: #718096; }
+.frame-rate-indicator { display: inline-flex; align-items: center; padding: 4px 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--good); font-size: .72rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .connection.online i { background: var(--good); box-shadow: 0 0 10px #7bd8b180; }
 .browser-toolbar { display: flex; align-items: center; gap: 9px; padding: 12px 20px 10px; }
 .navigation-buttons { display: flex; gap: 5px; }

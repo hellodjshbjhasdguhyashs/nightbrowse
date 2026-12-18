@@ -9,6 +9,18 @@ const stage = $('#browserStage');
 const addressInput = $('#addressInput');
 const toast = $('#toast');
 const VIEWPORT = { width: 1366, height: 768 };
+
+// Show measured frames received by this browser, not the requested target rate.
+const frameRateIndicator = document.createElement('span');
+frameRateIndicator.className = 'frame-rate-indicator';
+frameRateIndicator.textContent = '0 FPS';
+frameRateIndicator.title = 'Frames received by this NightBrowse client over the last second';
+$('#connectionState').insertAdjacentElement('afterend', frameRateIndicator);
+let receivedFramesThisSecond = 0;
+setInterval(() => {
+  frameRateIndicator.textContent = `${receivedFramesThisSecond} FPS`;
+  receivedFramesThisSecond = 0;
+}, 1000);
 let socket;
 let toastTimer;
 let activeTabId = null;
@@ -76,6 +88,7 @@ function connectSocket() {
     let message;
     try { message = JSON.parse(event.data); } catch { return; }
     if (message.type === 'frame') {
+      receivedFramesThisSecond += 1;
       screen.src = `data:image/jpeg;base64,${message.data}`;
       $('#stagePlaceholder').classList.add('hidden');
       currentTitle = message.title || '';

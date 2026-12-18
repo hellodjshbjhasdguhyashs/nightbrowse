@@ -21,9 +21,22 @@ const DATA_DIR = path.resolve(process.env.DATA_DIR || './data');
 const ACCESS_TOKEN = process.env.NIGHTBROWSE_ACCESS_TOKEN || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 const SEARXNG_URL = process.env.SEARXNG_URL || '';
+// Enable only in the teacher-authorised, isolated assessment deployment.
+const ISOLATED_TEST_ENVIRONMENT = process.env.NIGHTBROWSE_ISOLATED_TEST_ENVIRONMENT === 'true';
+const PUBLIC_INTERNET_MODE = process.env.NIGHTBROWSE_PUBLIC_INTERNET_MODE === 'true';
 const ALLOWED_HOSTS = (process.env.NIGHTBROWSE_ALLOWED_HOSTS || 'example.com')
   .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean);
+  console.log('[NightBrowse] Browsing mode:', PUBLIC_INTERNET_MODE ? 'PUBLIC INTERNET (isolated test environment)' : 'TEACHER-APPROVED HOSTS');
+if (!PUBLIC_INTERNET_MODE) console.log('[NightBrowse] Approved hosts:', ALLOWED_HOSTS.join(', '));
 const VIEWPORT = { width: 1366, height: 768 };
+
+if (PUBLIC_INTERNET_MODE && !ISOLATED_TEST_ENVIRONMENT) {
+  throw new Error('Public Internet Mode requires NIGHTBROWSE_ISOLATED_TEST_ENVIRONMENT=true in the teacher-authorised isolated deployment.');
+}
+
+function urlPolicyOptions() {
+  return { allowedHosts: ALLOWED_HOSTS, allowAnyPublic: PUBLIC_INTERNET_MODE };
+}
 
 if (ACCESS_TOKEN.length < 32) throw new Error('Set NIGHTBROWSE_ACCESS_TOKEN to a random value of at least 32 characters.');
 if (SESSION_SECRET.length < 32) throw new Error('Set SESSION_SECRET to a different random value of at least 32 characters.');
@@ -52,8 +65,8 @@ const loginAttempts = new Map();
 let browser;
 let context;
 let activeTabId = null;
-let frameTimer;
-let frameBusy = false;
+let activeScreencastPage = null;
+let screencastTransition = Promise.resolve();
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
@@ -122,6 +135,57 @@ function getActivePage() {
   return page;
 }
 
+// Stream browser-presented frames instead of polling page.screenshot() on a timer.
+// Playwright's page.screencast API (introduced in v1.59) provides JPEG frames
+// through onFrame. This follows the rate at which Chromium actually presents
+// frames; it is not a guarantee of 30 FPS on every Codespaces instance/network.
+function refreshActiveScreencast() {
+  screencastTransition = screencastTransition.then(async () => {
+    const desiredPage = tabs.get(activeTabId);
+    const shouldStream = Boolean(desiredPage && !desiredPage.isClosed() && sockets.size > 0);
+    if (shouldStream && desiredPage === activeScreencastPage) return;
+
+    const previousPage = activeScreencastPage;
+    activeScreencastPage = null;
+    if (previousPage && !previousPage.isClosed()) {
+      try { await previousPage.screencast.stop(); } catch { /* it may already have stopped */ }
+    }
+
+    const page = tabs.get(activeTabId);
+    if (!page || page.isClosed() || sockets.size === 0) return;
+
+    activeScreencastPage = page;
+    try {
+      await page.screencast.start({
+        size: { width: 1280, height: 720 },
+        quality: 45,
+        onFrame: ({ data }) => {
+          if (activeScreencastPage !== page || tabs.get(activeTabId) !== page || sockets.size === 0) return;
+          const payload = JSON.stringify({
+            type: 'frame',
+            data: data.toString('base64'),
+            url: page.url(),
+            title: ''
+          });
+          for (const socket of sockets) {
+            // Drop stale frames rather than queueing them and increasing latency.
+            if (socket.readyState === WebSocket.OPEN && socket.bufferedAmount < 700_000) {
+              socket.send(payload);
+            }
+          }
+        }
+      });
+      console.log('[NightBrowse] Native Chromium screencast active (1280x720, JPEG quality 45).');
+    } catch (error) {
+      if (activeScreencastPage === page) activeScreencastPage = null;
+      console.error('[NightBrowse] Screencast could not start:', cleanText(error.message, 200));
+    }
+  }).catch((error) => {
+    console.error('[NightBrowse] Screencast transition failed:', cleanText(error.message, 200));
+  });
+  return screencastTransition;
+}
+
 async function tabSummaries() {
   const result = [];
   for (const [id, page] of tabs) {
@@ -173,10 +237,14 @@ function trackPage(page) {
   });
   page.on('close', () => {
     tabs.delete(id);
-    if (activeTabId === id) activeTabId = tabs.keys().next().value || null;
+    if (activeTabId === id) {
+      activeTabId = tabs.keys().next().value || null;
+      void refreshActiveScreencast();
+    }
     void publishTabs();
   });
   page.on('dialog', (dialog) => void dialog.dismiss().catch(() => {}));
+  void refreshActiveScreencast();
   return id;
 }
 
@@ -185,13 +253,14 @@ async function createTab() {
   const id = trackPage(page);
   activeTabId = id;
   await publishTabs();
+  void refreshActiveScreencast();
   return { id, page };
 }
 
 async function navigatePage(page, rawInput) {
   const normalised = normaliseBrowserInput(rawInput);
   if (!normalised) return { search: true, query: cleanText(rawInput, 300).trim() };
-  const inspected = await inspectPublicHttpUrl(normalised, { allowedHosts: ALLOWED_HOSTS });
+  const inspected = await inspectPublicHttpUrl(normalised, urlPolicyOptions());
   if (!inspected.ok) throw new Error(inspected.reason);
   audit('navigation_attempt', { url: inspected.url });
   const response = await page.goto(inspected.url, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -218,7 +287,7 @@ async function initialiseBrowser() {
   await context.route('**/*', async (route) => {
     const requestUrl = route.request().url();
     if (!/^https?:\/\//i.test(requestUrl)) return route.abort('blockedbyclient').catch(() => {});
-    const checked = await inspectPublicHttpUrl(requestUrl, { allowedHosts: ALLOWED_HOSTS });
+    const checked = await inspectPublicHttpUrl(requestUrl, urlPolicyOptions());
     if (!checked.ok) {
       audit('safety_guard_block', { url: requestUrl, reason: checked.reason });
       return route.abort('blockedbyclient').catch(() => {});
@@ -319,6 +388,7 @@ app.post('/api/tabs/:id/activate', async (req, res) => {
   const page = tabs.get(req.params.id);
   if (!page || page.isClosed()) return res.status(404).json({ error: 'Tab not found.' });
   activeTabId = req.params.id;
+  await refreshActiveScreencast();
   await publishTabs();
   res.json({ tabs: await tabSummaries(), activeTabId });
 });
@@ -366,7 +436,7 @@ app.post('/api/bookmarks', async (_req, res) => {
   try {
     const page = getActivePage();
     const url = page.url();
-    const checked = await inspectPublicHttpUrl(url, { allowedHosts: ALLOWED_HOSTS });
+    const checked = await inspectPublicHttpUrl(url, urlPolicyOptions());
     if (!checked.ok) return res.status(400).json({ error: checked.reason });
     const existing = store.read().bookmarks.find((item) => item.url === checked.url);
     if (existing) return res.json({ bookmark: existing, alreadySaved: true });
@@ -476,8 +546,13 @@ server.on('upgrade', (request, socket, head) => {
 wss.on('connection', (socket) => {
   sockets.add(socket);
   void publishTabs();
-  socket.on('close', () => sockets.delete(socket));
-  socket.on('error', () => sockets.delete(socket));
+  void refreshActiveScreencast();
+  const removeSocket = () => {
+    sockets.delete(socket);
+    if (sockets.size === 0) void refreshActiveScreencast();
+  };
+  socket.on('close', removeSocket);
+  socket.on('error', removeSocket);
   socket.on('message', async (buffer) => {
     let message;
     try { message = JSON.parse(buffer.toString('utf8')); } catch { return; }
@@ -512,25 +587,10 @@ wss.on('connection', (socket) => {
   });
 });
 
-async function publishFrame() {
-  if (frameBusy || sockets.size === 0) return;
-  const page = tabs.get(activeTabId);
-  if (!page || page.isClosed()) return;
-  frameBusy = true;
-  try {
-    const shot = await page.screenshot({ type: 'jpeg', quality: 55, animations: 'disabled', caret: 'hide' });
-    const title = await page.title().catch(() => '');
-    const payload = JSON.stringify({ type: 'frame', data: shot.toString('base64'), url: page.url(), title: cleanText(title, 160) });
-    for (const socket of sockets) {
-      if (socket.readyState === WebSocket.OPEN && socket.bufferedAmount < 1_500_000) socket.send(payload);
-    }
-  } catch { /* browser page may be navigating */ }
-  finally { frameBusy = false; }
-}
-
 async function shutdown() {
-  clearInterval(frameTimer);
   for (const socket of sockets) socket.close();
+  sockets.clear();
+  try { await refreshActiveScreencast(); } catch { /* ignore */ }
   try { await context?.close(); } catch { /* ignore */ }
   try { await browser?.close(); } catch { /* ignore */ }
   server.close(() => process.exit(0));
@@ -540,7 +600,6 @@ async function shutdown() {
 (async () => {
   await store.init();
   await initialiseBrowser();
-  frameTimer = setInterval(() => void publishFrame(), 500);
   server.listen(PORT, HOST, () => {
     console.log(`NightBrowse listening on http://${HOST}:${PORT}`);
     console.log('In Codespaces, keep port 3000 private.');
