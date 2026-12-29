@@ -51,7 +51,7 @@ footer{text-align:center;color:#716780;font-size:11px;padding:18px}
       <button class="iconbtn" id="fullscreenBtn" title="Fullscreen">⛶</button>
     </div>
     <div class="browser-wrap" id="browserWrap">
-      <img class="browser-screen" id="screen" alt="Live remote browser display">
+      <img class="browser-screen" id="screen" alt="Live remote browser display" tabindex="0">
       <div class="empty" id="emptyState"><div class="empty-icon">☾</div><h2>Your browser is ready when you are</h2><p>Start a remote Chromium session to open websites inside NightBrowse. Your browser session will stop when you press Stop.</p><button class="btn primary" id="emptyStart">▶ Start browser</button><div class="hint">Remote browser · Up to 3 tabs · 15 FPS target</div></div>
       <div class="busy" id="busy"><div><div class="spinner"></div><div id="busyText">Connecting to remote browser…</div></div></div>
     </div>
@@ -64,7 +64,7 @@ footer{text-align:center;color:#716780;font-size:11px;padding:18px}
 /*
   EdgeOne integration contract (to be implemented in the server-side Agent):
   POST /api/session/start  -> { sessionId, websocketUrl, tabs:[{id,title,url}] }
-  POST /api/session/stop   -> { ok:true }
+  POST /api/session/stop   -> { ok:true } (request body includes sessionId)
   POST /api/session/:id/navigate { tabId, url }
   POST /api/session/:id/action   { tabId, action, x, y, key, text, deltaY }
   POST /api/session/:id/tab      { action:"create"|"select"|"close", tabId? }
