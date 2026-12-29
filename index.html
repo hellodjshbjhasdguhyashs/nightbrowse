@@ -1,23 +1,151 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090711"><title>NightBrowse</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090711">
+<title>NightBrowse</title>
 <style>
-:root{color-scheme:dark;--bg:#090711;--panel:#151020;--line:#302442;--muted:#a69bb8;--purple:#a875ff;--white:#f7f2ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 35%,#28163e 0,#100b1b 42%,var(--bg) 76%);color:var(--white);font:15px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column}
-header{height:72px;padding:0 clamp(18px,5vw,64px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:750;letter-spacing:-.5px}.moon{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#d8baff,#8c4cff);box-shadow:0 0 24px #9b5cff88;position:relative}.moon:after{content:"";position:absolute;width:27px;height:27px;right:-3px;top:-4px;border-radius:50%;background:#130d20}.status{font-size:12px;color:#c5b5d8;border:1px solid #4a3860;padding:7px 11px;border-radius:30px}
-main{width:min(760px,calc(100% - 36px));margin:auto;text-align:center;padding:80px 0 100px}.eyebrow{color:#c29aff;text-transform:uppercase;letter-spacing:3px;font-size:11px;font-weight:700}.hero{font-size:clamp(44px,8vw,72px);letter-spacing:-4px;margin:18px 0 12px;line-height:1.02}.hero span{background:linear-gradient(90deg,#fff,#c39bff 65%,#9c64ff);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);font-size:16px;line-height:1.6;margin:0 auto 36px;max-width:520px}
-.search{display:flex;gap:10px;padding:9px;background:#171020;border:1px solid #55406d;border-radius:18px;box-shadow:0 14px 55px #0008,0 0 35px #8b4dff18}.search input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:white;font-size:16px;padding:12px 14px}.search input::placeholder{color:#897d98}.search button{border:0;border-radius:12px;background:linear-gradient(135deg,#b68aff,#8244e8);color:#fff;font-weight:700;padding:0 24px;cursor:pointer}.search button:hover{filter:brightness(1.12)}.hint{font-size:12px;color:#857a91;margin:14px 0 42px}
-.panel{border:1px solid #302442;background:#120e1bba;border-radius:18px;padding:22px;text-align:left}.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.panelhead strong{font-size:13px}.tag{font-size:11px;color:#bda0e6;background:#2a1a3d;padding:5px 9px;border-radius:20px}.tabs{display:flex;gap:8px}.tab{background:#1b1427;border:1px solid #352846;color:#aa9db9;padding:9px 14px;border-radius:10px;font-size:12px}.tab.active{color:#fff;border-color:#8658c4;background:#34204d}.preview{height:105px;border:1px dashed #453454;border-radius:12px;margin-top:12px;display:grid;place-items:center;color:#8e829e;font-size:13px;text-align:center;padding:15px;line-height:1.5}
-footer{text-align:center;color:#716780;font-size:11px;padding:24px;border-top:1px solid #ffffff0d}
-@media(max-width:520px){.hero{letter-spacing:-2px}.search{flex-direction:column}.search button{height:46px}.panel{padding:16px}}
-</style></head>
-<body><header><div class="brand"><span class="moon"></span>NightBrowse</div><div class="status">Personal project · Preview</div></header>
-<main><div class="eyebrow">A quieter corner of the web</div><h1 class="hero">Browse beyond<br><span>the ordinary.</span></h1><p class="sub">A dark, focused search starting point. Enter a search term or a website address to continue with DuckDuckGo.</p>
-<form class="search" id="search"><input id="q" autocomplete="off" placeholder="Search the web or enter a URL…" aria-label="Search the web or enter a URL"><button type="submit">Search ↗</button></form><div class="hint">Powered by DuckDuckGo · No search history stored by this page</div>
-<section class="panel"><div class="panelhead"><strong>YOUR BROWSING SPACE</strong><span class="tag">Frontend preview</span></div><div class="tabs"><div class="tab active">Tab 1</div><div class="tab">Tab 2</div><div class="tab">Tab 3</div></div><div class="preview">Your remote browser session will appear here once the separate browser server is connected.<br>This GitHub Pages preview does not run Chromium itself.</div></section></main>
-<footer>NightBrowse · Personal project · Built for the open web</footer>
+:root{color-scheme:dark;--bg:#090711;--panel:#151020;--panel2:#1b1428;--line:#342747;--muted:#a69bb8;--purple:#ad7aff;--white:#f7f2ff;--green:#65d6a0;--red:#ff8195}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#28163e 0,#100b1b 45%,var(--bg) 80%);color:var(--white);font:14px Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer}button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+header{height:66px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff13;background:#090711a8;backdrop-filter:blur(16px);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:780;letter-spacing:-.5px}.moon{width:31px;height:31px;border-radius:50%;background:linear-gradient(135deg,#e4d0ff,#8b4cff);box-shadow:0 0 24px #9b5cff99;position:relative;flex:none}.moon:after{content:"";position:absolute;width:25px;height:25px;right:-3px;top:-4px;border-radius:50%;background:#130d20}
+.header-right{display:flex;align-items:center;gap:12px}.connection{display:flex;align-items:center;gap:7px;border:1px solid #443653;border-radius:30px;padding:7px 11px;color:#c8bbd8;font-size:12px}.dot{width:7px;height:7px;border-radius:50%;background:#9b8da9}.dot.on{background:var(--green);box-shadow:0 0 10px #65d6a0}
+main{width:min(1400px,calc(100% - 32px));margin:24px auto 40px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:0 0 18px}.eyebrow{color:#c29aff;text-transform:uppercase;letter-spacing:2.5px;font-size:10px;font-weight:750}.intro h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1.5px;margin:7px 0 5px}.intro p{color:var(--muted);margin:0;line-height:1.5}.intro-actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{border:1px solid #4a3a60;background:#21182e;color:#eee5fa;border-radius:10px;padding:10px 14px;font-weight:650;transition:.15s}.btn:hover:not(:disabled){border-color:#a875ff;filter:brightness(1.12)}.btn.primary{border:0;background:linear-gradient(135deg,#b68aff,#8244e8);color:white;box-shadow:0 5px 22px #8b4dff30}.btn.danger{border-color:#673346;color:#ffb5c1;background:#291521}.btn.small{padding:7px 10px;font-size:12px}
+.workspace{background:#100c18d9;border:1px solid #38294b;border-radius:18px;overflow:hidden;box-shadow:0 24px 80px #0007}
+.tabbar{display:flex;align-items:center;gap:7px;padding:10px 12px 0;background:#151020;border-bottom:1px solid #302442;min-height:51px}.tab{display:flex;align-items:center;gap:9px;min-width:0;max-width:190px;padding:10px 13px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;color:#a99bb9;background:#1b1427;font-size:12px;cursor:pointer}.tab.active{color:#fff;background:#261b35;border-color:#594270}.tab-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab-x{opacity:.65;font-size:15px}.tab-x:hover{opacity:1}.addtab{width:32px;height:32px;border-radius:9px;border:1px solid #443653;background:#20172c;color:#d7c4ef;font-size:19px}
+.toolbar{display:flex;align-items:center;gap:8px;padding:12px;background:#171120;border-bottom:1px solid #302442}.navbuttons{display:flex;gap:5px}.iconbtn{width:36px;height:36px;border-radius:9px;border:1px solid #3a2d4b;background:#21182e;color:#d9c9ec;font-size:17px}.address{height:40px;display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:0 12px;background:#0e0a15;border:1px solid #40304f;border-radius:10px}.address:focus-within{border-color:#9a68df;box-shadow:0 0 0 3px #9a68df20}.address span{color:#a98ad1}.address input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#fff}.address input::placeholder{color:#857991}.go{height:40px;padding:0 17px;border:0;border-radius:10px;background:linear-gradient(135deg,#b68aff,#8244e8);color:#fff;font-weight:700}
+.browser-wrap{position:relative;background:#08070b;min-height:450px;aspect-ratio:16/9;max-height:calc(100vh - 270px);display:grid;place-items:center;overflow:hidden}.browser-screen{width:100%;height:100%;object-fit:contain;display:none;background:#08070b}.empty{max-width:460px;text-align:center;padding:32px}.empty-icon{width:68px;height:68px;border-radius:22px;margin:0 auto 18px;display:grid;place-items:center;background:linear-gradient(145deg,#392052,#1b1228);border:1px solid #68498a;box-shadow:0 0 45px #8b4dff20;font-size:29px}.empty h2{font-size:20px;margin:0 0 9px}.empty p{color:#a79bb5;line-height:1.6;margin:0 0 20px}.hint{color:#766b84;font-size:11px;margin-top:12px}.busy{display:none;position:absolute;inset:0;background:#08070bd9;place-items:center;text-align:center;z-index:2}.busy.show{display:grid}.spinner{width:28px;height:28px;border:3px solid #49345f;border-top-color:#c19aff;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}@keyframes spin{to{transform:rotate(360deg)}}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #302442;background:#151020;color:#988ba8;font-size:11px}.bottom-left,.bottom-right{display:flex;align-items:center;gap:12px}.fps{color:#c9b4e8}.notice{margin-top:15px;border:1px solid #59452d;background:#211a12;color:#d8c49e;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.55}.notice strong{color:#f4ddb0}
+footer{text-align:center;color:#716780;font-size:11px;padding:18px}
+@media(max-width:700px){header{padding:0 14px}.intro{align-items:start;flex-direction:column}.toolbar{flex-wrap:wrap}.address{order:2;flex-basis:100%}.go{order:2}.navbuttons{order:1}.browser-wrap{min-height:330px;max-height:none;aspect-ratio:4/3}.bottom{align-items:start;flex-direction:column}.header-right .connection{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="moon"></span>NightBrowse</div>
+  <div class="header-right"><div class="connection"><span class="dot" id="statusDot"></span><span id="statusText">Browser stopped</span></div></div>
+</header>
+<main>
+  <section class="intro">
+    <div><div class="eyebrow">Your personal browsing space</div><h1>Browse beyond the ordinary.</h1><p>Start a remote browser when you need it. Your pages run on the server, not on this device.</p></div>
+    <div class="intro-actions"><button class="btn primary" id="startBtn">▶ Start browser</button><button class="btn danger" id="stopBtn" disabled>■ Stop browser</button></div>
+  </section>
+  <section class="workspace" aria-label="Remote browser">
+    <div class="tabbar" id="tabbar">
+      <button class="tab active" data-tab="0"><span>◉</span><span class="tab-name">New tab</span></button>
+      <button class="tab" data-tab="1"><span>◉</span><span class="tab-name">New tab</span></button>
+      <button class="tab" data-tab="2"><span>◉</span><span class="tab-name">New tab</span></button>
+      <button class="addtab" id="addTab" title="Add tab" disabled>+</button>
+    </div>
+    <div class="toolbar">
+      <div class="navbuttons">
+        <button class="iconbtn" id="backBtn" title="Back" disabled>←</button>
+        <button class="iconbtn" id="forwardBtn" title="Forward" disabled>→</button>
+        <button class="iconbtn" id="reloadBtn" title="Reload" disabled>↻</button>
+      </div>
+      <form class="address" id="addressForm"><span>⌕</span><input id="addressInput" autocomplete="off" spellcheck="false" placeholder="Search DuckDuckGo or enter a URL…" aria-label="Search or enter URL" disabled></form>
+      <button class="go" id="goBtn" disabled>Go ↗</button>
+      <button class="iconbtn" id="fullscreenBtn" title="Fullscreen">⛶</button>
+    </div>
+    <div class="browser-wrap" id="browserWrap">
+      <img class="browser-screen" id="screen" alt="Live remote browser display">
+      <div class="empty" id="emptyState"><div class="empty-icon">☾</div><h2>Your browser is ready when you are</h2><p>Start a remote Chromium session to open websites inside NightBrowse. Your browser session will stop when you press Stop.</p><button class="btn primary" id="emptyStart">▶ Start browser</button><div class="hint">Remote browser · Up to 3 tabs · 15 FPS target</div></div>
+      <div class="busy" id="busy"><div><div class="spinner"></div><div id="busyText">Connecting to remote browser…</div></div></div>
+    </div>
+    <div class="bottom"><div class="bottom-left"><span id="pageStatus">No active browser session</span><span class="fps" id="fpsLabel">Target: 15 FPS</span></div><div class="bottom-right"><span>Balanced image quality</span><span id="tabCount">0 / 3 tabs</span></div></div>
+  </section>
+  <div class="notice"><strong>Backend not connected yet.</strong> This is the NightBrowse interface. The Start button will connect once the EdgeOne Agent/Sandbox API is deployed and configured. This page alone cannot launch Chromium or provide a live remote screen.</div>
+</main>
+<footer>NightBrowse · Remote browser interface · Use only on networks and websites you're permitted to access</footer>
 <script>
-document.getElementById('search').addEventListener('submit',e=>{e.preventDefault();const q=document.getElementById('q').value.trim();if(!q)return;let target;if(/^https?:\/\//i.test(q))target=q;else if(/^[\w-]+\.[a-z]{2,}(\/.*)?$/i.test(q)&&!q.includes(' '))target='https://'+q;else target='https://duckduckgo.com/?q='+encodeURIComponent(q);window.open(target,'_blank','noopener,noreferrer')});
-</script></body></html>
+/*
+  EdgeOne integration contract (to be implemented in the server-side Agent):
+  POST /api/session/start  -> { sessionId, websocketUrl, tabs:[{id,title,url}] }
+  POST /api/session/stop   -> { ok:true }
+  POST /api/session/:id/navigate { tabId, url }
+  POST /api/session/:id/action   { tabId, action, x, y, key, text, deltaY }
+  POST /api/session/:id/tab      { action:"create"|"select"|"close", tabId? }
+  WebSocket: JSON status messages + binary JPEG frames for the selected tab.
+  Never put Agent/Sandbox credentials or CDP URLs in this frontend.
+*/
+const API_BASE = window.NIGHTBROWSE_API_BASE || ""; // Set to the HTTPS origin of the authenticated backend.
+const $ = id => document.getElementById(id);
+const state = {sessionId:null,ws:null,activeTab:0,tabs:[{id:"tab-1",title:"New tab",url:""},{id:"tab-2",title:"New tab",url:""},{id:"tab-3",title:"New tab",url:""}],running:false};
+const setStatus=(text,on=false)=>{$("statusText").textContent=text;$("statusDot").classList.toggle("on",on)};
+const showBusy=(show,text="Connecting to remote browser…")=>{$("busy").classList.toggle("show",show);$("busyText").textContent=text};
+function updateUI(){
+  $("startBtn").disabled=state.running;$("stopBtn").disabled=!state.running;$("addTab").disabled=!state.running||state.tabs.length>=3;
+  $("addressInput").disabled=!state.running;$("goBtn").disabled=!state.running;
+  ["backBtn","forwardBtn","reloadBtn"].forEach(id=>$(id).disabled=!state.running);
+  $("tabCount").textContent=state.tabs.length+" / 3 tabs";
+  document.querySelectorAll(".tab").forEach((el,i)=>{const t=state.tabs[i];if(!t)return;el.classList.toggle("active",i===state.activeTab);el.querySelector(".tab-name").textContent=t.title||"New tab";el.style.display="flex"});
+  $("emptyState").style.display=state.running?"none":"block";
+  $("pageStatus").textContent=state.running?"Remote browser session active":"No active browser session";
+}
+function normaliseTarget(raw){const v=raw.trim();if(!v)return "";if(/^https?:\/\//i.test(v))return v;if(/^[\w.-]+\.[a-z]{2,}([/:?#].*)?$/i.test(v)&&!v.includes(" "))return "https://"+v;return "https://duckduckgo.com/?q="+encodeURIComponent(v)}
+async function api(path,body={}){
+  const response=await fetch(API_BASE+path,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!response.ok)throw new Error("Backend returned "+response.status);
+  return response.json();
+}
+async function startBrowser(){
+  if(state.running)return;
+  showBusy(true,"Starting your remote browser…");
+  try{
+    const data=await api("/api/session/start",{maxTabs:3,fps:15,quality:"balanced"});
+    state.sessionId=data.sessionId;state.running=true;
+    if(Array.isArray(data.tabs))data.tabs.slice(0,3).forEach((t,i)=>{state.tabs[i]={id:t.id||state.tabs[i].id,title:t.title||"New tab",url:t.url||""}});
+    setStatus("Connecting",true);updateUI();
+    if(data.websocketUrl)connectStream(data.websocketUrl);
+    else throw new Error("The backend did not provide a browser stream URL.");
+  }catch(err){state.running=false;state.sessionId=null;setStatus("Backend not connected");updateUI();showBusy(false);alert("NightBrowse could not start because its EdgeOne backend is not connected yet.\n\n"+err.message);}
+}
+function connectStream(url){
+  try{
+    const ws=new WebSocket(url);state.ws=ws;ws.binaryType="blob";
+    ws.onopen=()=>{setStatus("Browser connected",true);showBusy(false)};
+    ws.onmessage=event=>{
+      if(typeof event.data==="string"){
+        try{const msg=JSON.parse(event.data);if(msg.type==="status"&&msg.state==="ready"){showBusy(false);setStatus("Browser connected",true)}if(msg.type==="tab"&&msg.tabId){const i=state.tabs.findIndex(t=>t.id===msg.tabId);if(i>=0&&msg.title){state.tabs[i].title=msg.title;updateUI()}}}catch{}
+      }else{
+        const imageUrl=URL.createObjectURL(event.data),img=$("screen"),old=img.dataset.objectUrl;
+        img.src=imageUrl;img.dataset.objectUrl=imageUrl;img.style.display="block";$("emptyState").style.display="none";
+        if(old)URL.revokeObjectURL(old);
+      }
+    };
+    ws.onerror=()=>{setStatus("Stream error");showBusy(false)};
+    ws.onclose=()=>{if(state.running)setStatus("Stream disconnected")};
+  }catch(err){showBusy(false);setStatus("Stream unavailable");throw err}
+}
+async function navigate(raw){
+  if(!state.running)return;
+  const url=normaliseTarget(raw);if(!url)return;
+  $("addressInput").value=url;showBusy(true,"Loading page on remote Chromium…");
+  try{await api("/api/session/"+encodeURIComponent(state.sessionId)+"/navigate",{tabId:state.tabs[state.activeTab].id,url});state.tabs[state.activeTab].url=url;state.tabs[state.activeTab].title=new URL(url).hostname;updateUI();setStatus("Browser connected",true)}
+  catch(err){showBusy(false);alert("Navigation failed: "+err.message)}
+}
+async function stopBrowser(){
+  if(!state.running)return;
+  const id=state.sessionId;state.running=false;state.sessionId=null;
+  if(state.ws){state.ws.close();state.ws=null}
+  try{await api("/api/session/stop",{sessionId:id})}catch{}
+  $("screen").style.display="none";if($("screen").dataset.objectUrl)URL.revokeObjectURL($("screen").dataset.objectUrl);
+  setStatus("Browser stopped");showBusy(false);updateUI();
+}
+$("startBtn").addEventListener("click",startBrowser);$("emptyStart").addEventListener("click",startBrowser);$("stopBtn").addEventListener("click",stopBrowser);
+$("addressForm").addEventListener("submit",e=>{e.preventDefault();navigate($("addressInput").value)});$("goBtn").addEventListener("click",()=>navigate($("addressInput").value));
+$("tabbar").addEventListener("click",async e=>{const tab=e.target.closest("[data-tab]");if(!tab||!state.running)return;const i=Number(tab.dataset.tab);if(i>=state.tabs.length)return;state.activeTab=i;updateUI();try{await api("/api/session/"+encodeURIComponent(state.sessionId)+"/tab",{action:"select",tabId:state.tabs[i].id})}catch{}});
+$("addTab").addEventListener("click",async()=>{if(!state.running||state.tabs.length>=3)return;try{const d=await api("/api/session/"+encodeURIComponent(state.sessionId)+"/tab",{action:"create"});state.tabs.push({id:d.tabId||"tab-"+(state.tabs.length+1),title:"New tab",url:""});state.activeTab=state.tabs.length-1;updateUI()}catch(e){alert("Could not create tab: "+e.message)}});
+$("backBtn").addEventListener("click",()=>api("/api/session/"+encodeURIComponent(state.sessionId)+"/action",{tabId:state.tabs[state.activeTab].id,action:"back"}).catch(()=>{}));
+$("forwardBtn").addEventListener("click",()=>api("/api/session/"+encodeURIComponent(state.sessionId)+"/action",{tabId:state.tabs[state.activeTab].id,action:"forward"}).catch(()=>{}));
+$("reloadBtn").addEventListener("click",()=>api("/api/session/"+encodeURIComponent(state.sessionId)+"/action",{tabId:state.tabs[state.activeTab].id,action:"reload"}).catch(()=>{}));
+$("fullscreenBtn").addEventListener("click",()=>{const el=$("browserWrap");if(!document.fullscreenElement)el.requestFullscreen?.();else document.exitFullscreen?.()});
+$("screen").addEventListener("click",e=>{if(!state.running)return;const r=e.target.getBoundingClientRect();api("/api/session/"+encodeURIComponent(state.sessionId)+"/action",{tabId:state.tabs[state.activeTab].id,action:"click",x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}).catch(()=>{})});
+$("screen").addEventListener("wheel",e=>{if(!state.running)return;e.preventDefault();api("/api/session/"+encodeURIComponent(state.sessionId)+"/action",{tabId:state.tabs[state.activeTab].id,action:"scroll",deltaY:e.deltaY}).catch(()=>{})},{passive:false});
+$("screen").addEventListener("keydown",e=>{if(!state.running)return;api("/api/session/"+encodeURIComponent(state.sessionId)+"/action",{tabId:state.tabs[state.activeTab].id,action:"key",key:e.key}).catch(()=>{})});
+updateUI();
+</script>
+</body></html>
